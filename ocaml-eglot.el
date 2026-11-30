@@ -638,9 +638,12 @@ If called repeatedly, increase the verbosity of the type shown.
 if PREFIX is given, prompt the user for expression EXPRESSION
 and print its type."
   (interactive "P")
-  (if prefix
-      (call-interactively #'ocaml-eglot-type-expression)
-    (ocaml-eglot-type-enclosing--call)))
+  (cond (prefix
+         (ocaml-eglot-type-enclosing--reset)
+         (call-interactively #'ocaml-eglot-type-expression))
+        ((ocaml-eglot-type-enclosing--session-p)
+         (ocaml-eglot-type-enclosing--repeat))
+        (t (ocaml-eglot-type-enclosing--call))))
 
 (defun ocaml-eglot-type-annotate ()
   "Annotate the type of the expression at point."

@@ -18,6 +18,8 @@
 (require 'ocaml-eglot-util)
 (require 'ocaml-eglot-req)
 
+(declare-function ocaml-eglot-type-enclosing "ocaml-eglot" (&optional prefix))
+
 ;;; Customizable variables
 
 (defcustom ocaml-eglot-type-buffer-name "*ocaml-eglot-types*"
@@ -47,7 +49,6 @@
     (define-key keymap (kbd "C-<down>") #'ocaml-eglot-type-enclosing-shrink)
     (define-key keymap (kbd "C-w") #'ocaml-eglot-type-enclosing-copy)
     (define-key keymap (kbd "M-w") #'ocaml-eglot-type-enclosing-copy)
-    (define-key keymap (kbd "C-c C-t") #'ocaml-eglot-type-enclosing-increase-verbosity)
     (define-key keymap (kbd "C-<right>") #'ocaml-eglot-type-enclosing-increase-verbosity)
     (define-key keymap (kbd "C-<left>") #'ocaml-eglot-type-enclosing-decrease-verbosity)
     (define-key keymap (kbd "C-;") #'ocaml-eglot-type-enclosing-annotate)
@@ -190,18 +191,38 @@ If CURRENT is set, the range of the enclosing will be highlighted."
          (at (ocaml-eglot-util--current-position-or-range))
          (result (ocaml-eglot-req--type-enclosings at index verbosity))
          (type (cl-getf result :type))
-         (enclosings (cl-getf result :enclosings))
-         (buffer (current-buffer)))
+         (enclosings (cl-getf result :enclosings)))
     (setq ocaml-eglot-type-enclosing-types enclosings)
     (setq ocaml-eglot-type-enclosing-current-type type)
     (ocaml-eglot-type-enclosing--display type t)
+    (ocaml-eglot-type-enclosing--activate-map)))
+
+(defun ocaml-eglot-type-enclosing--activate-map ()
+  "Activate the transient map of a type enclosing session.
+The state of the session is reset when the map is deactivated, unless
+the next command is `ocaml-eglot-type-enclosing' in the same buffer, in
+which case the session continues (with an increased verbosity),
+whatever the key used to invoke it."
+  (let ((buffer (current-buffer)))
     (set-transient-map ocaml-eglot-type-enclosing-map t
                        ;; The state is buffer-local, and a command in
                        ;; the map may have switched to another buffer.
                        (lambda ()
-                         (when (buffer-live-p buffer)
-                           (with-current-buffer buffer
-                             (ocaml-eglot-type-enclosing--reset)))))))
+                         (unless (and (eq this-command
+                                          #'ocaml-eglot-type-enclosing)
+                                      (eq (current-buffer) buffer))
+                           (when (buffer-live-p buffer)
+                             (with-current-buffer buffer
+                               (ocaml-eglot-type-enclosing--reset))))))))
+
+(defun ocaml-eglot-type-enclosing--session-p ()
+  "Return non-nil if a type enclosing session is active."
+  (and ocaml-eglot-type-enclosing-types t))
+
+(defun ocaml-eglot-type-enclosing--repeat ()
+  "Continue the current type enclosing session with more verbosity."
+  (ocaml-eglot-type-enclosing-increase-verbosity)
+  (ocaml-eglot-type-enclosing--activate-map))
 
 (defun ocaml-eglot-type-enclosing-type (&optional verbosity)
   "Return the type of the current enclosing as a string, or nil.
