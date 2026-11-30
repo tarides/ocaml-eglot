@@ -434,12 +434,13 @@ navigate the enclosing nodes while increasing or decreasing verbosity:
 
 - `ocaml-eglot-type-enclosing` (<kbd>C-c</kbd> <kbd>C-t</kbd>):
 display the type of the selection and start a "type enclosing" session.
+Invoking it again during the session (whatever the key it is bound to)
+increases the verbosity of the type observed.
 
 During a "type enclosing" session the following commands are available:
 
-- `ocaml-eglot-type-enclosing-increase-verbosity` (<kbd>C-c</kbd>
-  <kbd>C-t</kbd> or <kbd>C-→</kbd>): to increase the verbosity of the
-  type observed
+- `ocaml-eglot-type-enclosing-increase-verbosity` (<kbd>C-→</kbd>): to
+  increase the verbosity of the type observed
 - `ocaml-eglot-type-enclosing-decrease-verbosity` (<kbd>C-←</kbd>): to
   decrease verbosity of the type observed
 - `ocaml-eglot-type-enclosing-grow` (<kbd>C-↑</kbd>): to grow the
