@@ -6,6 +6,7 @@ unreleased
 - Add `ocaml-eglot-completion-at-point`, a `completion-at-point` function using the `ocamllsp/completePrefixAtPos` custom request, and use it for `xref-backend-identifier-completion-table`; set `ocaml-eglot-use-completion-at-point` to use it for completion
 - Display long documentation from `ocaml-eglot-document` in a dedicated buffer (`ocaml-eglot-docs-buffer-name`) instead of truncating it in the echo area
 - Make `ocaml-eglot-document` report when there is no documentation
+- Make `ocaml-eglot-find-type-definition` and co push to xref marker stack.
 
 ocaml-eglot 1.4.0
 ======================
