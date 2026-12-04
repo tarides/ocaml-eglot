@@ -196,6 +196,7 @@ managing a buffer, so set it before visiting any OCaml files."
         (let* ((uri (cl-getf result :uri))
                (range (cl-getf result :range))
                (file (ocaml-eglot-util--uri-to-path uri)))
+          (xref-push-marker-stack)
           (ocaml-eglot-util--visit-file strategy (buffer-file-name) file range))
       (eglot--error "Not in environment"))))
 
