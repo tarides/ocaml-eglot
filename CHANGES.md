@@ -7,6 +7,7 @@ unreleased
 - Display long documentation from `ocaml-eglot-document` in a dedicated buffer (`ocaml-eglot-docs-buffer-name`) instead of truncating it in the echo area
 - Make `ocaml-eglot-document` report when there is no documentation
 - Make `ocaml-eglot-find-type-definition` and co push to xref marker stack.
+- Send `$/cancelRequest` for requests abandoned by user input or a quit, following `eglot-advertise-cancellation`, so that abandoned completion requests, and similar, don't queue up on the server
 
 ocaml-eglot 1.4.0
 ======================
