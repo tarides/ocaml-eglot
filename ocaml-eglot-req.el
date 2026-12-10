@@ -41,12 +41,23 @@ changed, TIMEOUT is a timeout time response.  CANCEL-ON-INPUT,
 CANCEL-ON-INPUT-RETVAL are hooks for cancellation and FALLBACK is a hook when
 request fails.  SERVER can also be conditionally given."
   (let ((server (or server (ocaml-eglot-req--current-server))))
-    (unless immediate (eglot--signal-textDocument/didChange))
     (condition-case err
-        (jsonrpc-request server method params
-                         :timeout timeout
-                         :cancel-on-input cancel-on-input
-                         :cancel-on-input-retval cancel-on-input-retval)
+        (if (fboundp 'eglot--request)
+            ;; Using `eglot--request' ensures that if the request is abandoned
+            ;; (e.g. during completion, when the user types some more),
+            ;; we send a `$/cancelRequest' to the LSP.
+            ;; See `eglot-advertise-cancellation'.
+            (eglot--request server method params
+                            :immediate immediate
+                            :timeout timeout
+                            :cancel-on-input cancel-on-input
+                            :cancel-on-input-retval cancel-on-input-retval)
+          ;; Eglot 1.12, as built into Emacs 29, has no `eglot--request'.
+          (unless immediate (eglot--signal-textDocument/didChange))
+          (jsonrpc-request server method params
+                           :timeout timeout
+                           :cancel-on-input cancel-on-input
+                           :cancel-on-input-retval cancel-on-input-retval))
       (jsonrpc-error (if fallback
                          (funcall fallback err)
                        (signal (car err) (cdr err)))))))
