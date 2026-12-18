@@ -211,14 +211,32 @@ VERBOSITY is a potential verbosity index."
   (let ((params (ocaml-eglot-req--TypeEnclosingParams at index verbosity)))
     (ocaml-eglot-req--send :ocamllsp/typeEnclosing params)))
 
-(defun ocaml-eglot-req--call-code-action (beg end action-kind)
-  "Call ACTION-KIND promptly (at BEG . END)."
-  (eglot-code-actions beg end action-kind t))
+(declare-function refactor "ext:refactor" (beg &optional end rkind interactive))
+(declare-function refactor-execute "ext:refactor" (action))
+(defvar eglot-code-action-kinds)
+
+;; Newer Eglot asks `refactor' for code actions, and maps `refactor' kinds
+;; to LSP kinds using the buffer-local value of `eglot-code-action-kinds'.
+;;
+;; FIXME: Use `refactor-defkind' once ocaml-eglot can require Eglot 1.27.
+(put 'ocaml-destruct 'refactor-kind-parent 'rewrite)
+(put 'ocaml-destruct 'refactor-kind-documentation
+     "Enumerate the cases of an OCaml expression.")
+
+(defun ocaml-eglot-req--setup-code-action-kinds ()
+  "Teach Eglot about the custom code action kinds of `ocaml-lsp-server'."
+  (when (boundp 'eglot-code-action-kinds)
+    (add-to-list (make-local-variable 'eglot-code-action-kinds)
+                 '(ocaml-destruct "destruct (enumerate cases)"))))
 
 (defun ocaml-eglot-req--destruct (beg end)
   "Call code-action `destruct' for a given position BEG/END."
-  (let ((action-kind "destruct (enumerate cases)"))
-    (ocaml-eglot-req--call-code-action beg end action-kind)))
+  (if (boundp 'eglot-code-action-kinds)
+      (if-let* ((action (car (refactor beg end 'ocaml-destruct))))
+          (refactor-execute action)
+        (user-error "Nothing to destruct here"))
+    ;; Older Eglot
+    (eglot-code-actions beg end "destruct (enumerate cases)" t)))
 
 (defun ocaml-eglot-req--merlin-call (command argv)
   "Use tunneling `ocamllsp/merlinCallCompatible'.

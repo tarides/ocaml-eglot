@@ -775,6 +775,7 @@ See `ocaml-eglot-use-completion-at-point'."
 (defun ocaml-eglot--setup ()
   "Setup OCaml-eglot."
   (add-hook 'find-file-hook #'ocaml-eglot--file-hook)
+  (ocaml-eglot-req--setup-code-action-kinds)
   (add-hook 'eglot-managed-mode-hook #'ocaml-eglot--enable-xref-backend nil t)
   (add-hook 'eglot-managed-mode-hook #'ocaml-eglot--setup-completion nil t))
 
