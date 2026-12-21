@@ -110,6 +110,15 @@ Requires that the current buffer be the buffer of FILE."
   "An `xref-backend-references' for SYMBOL for OCaml-eglot."
   (xref-backend-references 'eglot symbol))
 
+(cl-defmethod xref-backend-xref-kinds ((_backend (eql ocaml-eglot-xref)))
+  "An `xref-backend-xref-kinds' for OCaml-eglot."
+  (xref-backend-xref-kinds 'eglot))
+
+(cl-defmethod xref-backend-xrefs-by-kind ((_backend (eql ocaml-eglot-xref))
+                                          symbol kind)
+  "An `xref-backend-xrefs-by-kind' of KIND for SYMBOL for OCaml-eglot."
+  (xref-backend-xrefs-by-kind 'eglot symbol kind))
+
 (cl-defmethod xref-backend-definitions ((_backend (eql ocaml-eglot-xref)) symbol)
   "Extension of `xref-backend-definitions' for SYMBOL."
   (if (get-text-property 0 'ocaml-eglot-xref-point symbol)

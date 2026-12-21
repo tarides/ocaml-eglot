@@ -8,6 +8,7 @@ unreleased
 - Make `ocaml-eglot-document` report when there is no documentation
 - Make `ocaml-eglot-find-type-definition` and co push to xref marker stack.
 - Send `$/cancelRequest` for requests abandoned by user input or a quit, following `eglot-advertise-cancellation`, so that abandoned completion requests, and similar, don't queue up on the server
+- Support `xref-find-by-kind`, `eglot-find-declaration` and `eglot-find-typeDefinition` with the xref backend, by delegating `xref-backend-xref-kinds` and `xref-backend-xrefs-by-kind` to Eglot
 
 ocaml-eglot 1.4.0
 ======================
